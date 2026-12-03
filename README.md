@@ -100,7 +100,7 @@ Latest release: **[Releases](https://github.com/tvman78/Vexa/releases/latest)**
 
 ## Developer notes
 
-- `Guncelleme-Yayinla.bat` — bumps the version and publishes to GitHub; Android, iOS and macOS builds are then made by GitHub Actions (`.github/workflows/build.yml`)
+- `Publish-Update.bat` — bumps the version and publishes to GitHub; Android, iOS and macOS builds are then made by GitHub Actions (`.github/workflows/build.yml`)
 - `scripts/fetch-catalog.mjs` — rebuilds the car and motorcycle catalog; run `scripts/patch-catalog.mjs` after it to re-apply hand-checked fixes (for example Anadol models)
 - `scripts/fill-years.mjs` — finds missing production years in other-language Wikipedia articles (explicit year ranges only) and saves them to `scripts/years-extra.json`
 - `scripts/add-photos.mjs` — adds hand-picked Commons photos for models whose Wikipedia page mixes generations
