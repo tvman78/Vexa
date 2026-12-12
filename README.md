@@ -17,10 +17,10 @@ Latest release: **[Releases](https://github.com/tvman78/Vexa/releases/latest)**
 
 ## Features
 
-- **9,210 car models from 858 brands** and **2,089 motorcycle models from 142 brands**, from the earliest years to today
+- **9,180 car models from 847 brands** and **2,089 motorcycle models from 142 brands**, from the earliest years to today
 - **No electric vehicles:** electric, plug-in and hybrid models are filtered out
 - Real photos from Wikimedia Commons, with author and license credits
-- Real brand logos for 607 car and motorcycle brands
+- Real brand logos for 714 car and motorcycle brands
 - 150 detailed cars with engine, performance, dimensions, interior and exterior data
 - Common mechanical faults with symptoms and solutions
 - Full part lists: engine, fuel, cooling, exhaust, transmission, brakes, suspension, electrical, body and interior
@@ -30,6 +30,14 @@ Latest release: **[Releases](https://github.com/tvman78/Vexa/releases/latest)**
 - 11 languages: English, Türkçe, Deutsch, Français, Español, Italiano, Português, Русский, العربية, 中文, 日本語
 
 ## What's new
+
+### 1.2.2
+
+- Logos for 107 more brands, for 714 of 980 brands: Changan, Bizzarrini, Noble, Zenvo, Matra, Marussia, Moto Morini, Norton, Münch, MBK, KGM SsangYong, Ineos, GAC and more
+- Brands listed under a second name now share their logo, for example Škoda, Aston Martin, BYD, DS, RAM and Moskvich
+- The BMW tile now shows the round BMW badge instead of the BMW Group wordmark
+- Photos for 675 more car and motorcycle models: 92% of cars and 87% of motorcycles now have a photo, and every new photo was checked by eye
+- Removed electric, hybrid and fuel-cell models and makers that had slipped into the catalog, and three gearboxes that were listed as vehicles
 
 ### 1.2.1
 
@@ -105,4 +113,7 @@ Latest release: **[Releases](https://github.com/tvman78/Vexa/releases/latest)**
 - `scripts/fill-years.mjs` — finds missing production years in other-language Wikipedia articles (explicit year ranges only) and saves them to `scripts/years-extra.json`
 - `scripts/add-photos.mjs` — adds hand-picked Commons photos for models whose Wikipedia page mixes generations
 - `scripts/fetch-logos.mjs` — downloads brand logos; its `REJECT` list holds logos removed after a visual check
+- `scripts/add-logos.mjs` — adds hand-picked logos (`scripts/logo-picks.json`) and same-brand name matches (`scripts/logo-aliases.json`); white logos get a dark backdrop
+- `scripts/fill-photos.mjs` — finds photos for models without one (Wikipedia lead images, Commons categories, Commons search) and saves them to `scripts/photos-extra.json`, which `patch-catalog.mjs` applies; check the results on a contact sheet before release
+- Wikimedia rate-limits fast clients: run one fetch script at a time
 - `scripts/fetch-photos.mjs`, `fix-photos.mjs`, `prune-photos.mjs` — download and clean the bundled photos

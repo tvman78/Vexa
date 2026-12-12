@@ -42,8 +42,19 @@ const YEARS = { Q55049425: [1971, 1976], Q851687: [1981, 2003], Q656455: [1981, 
 // Year ranges found by fill-years.mjs (other-language Wikipedia and Wikidata qualifiers); used only where a row has no year.
 const extraPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'years-extra.json');
 const EXTRA = fs.existsSync(extraPath) ? JSON.parse(fs.readFileSync(extraPath, 'utf8')) : {};
-const MOVE = { car: [{ from: 'Ford Otosan', to: 'Anadol', match: /^Anadol /, rename: (n) => n.replace(/^Anadol /, '') }] };
-const DROP = new Set(['Q1814507']); // the Anadol company itself, not a model
+// Photos found by fill-photos.mjs (Wikipedia lead images, Commons categories, checked Commons search hits); used only where a row has no photo.
+const photosPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'photos-extra.json');
+const PHOTOS = fs.existsSync(photosPath) ? JSON.parse(fs.readFileSync(photosPath, 'utf8')) : {};
+const MOVE ={ car: [{ from: 'Ford Otosan', to: 'Anadol', match: /^Anadol /, rename: (n) => n.replace(/^Anadol /, '') }] };
+const DROP = new Set(['Q1814507', // the Anadol company itself, not a model
+  // Electric, plug-in, hybrid and fuel-cell vehicles that Wikidata does not mark as such (found while checking photos).
+  'Q56063876', 'Q56063878', 'Q56063879', // AEC trolleybuses
+  'Q758733', 'Q23637399', 'Q2698190', 'Q136683514', 'Q16799996', 'Q130377212', 'Q137571908', 'Q139915788', 'Q123219281',
+  'Q135960859', 'Q139470049', 'Q141670961', 'Q137735862', 'Q123110482', 'Q130373260', 'Q135455775', 'Q65073136',
+  // Gearboxes listed as vehicles.
+  'Q5467743', 'Q5513824', 'Q8063080']);
+// Brands that only make electric or hybrid vehicles.
+const DROP_BRANDS = new Set(['Luxeed', 'Switch Mobility', 'Ecotricity', 'nanoFlowcell Holdings plc', 'Maextro', 'GAC Aion', 'Czinger', 'Toog']);
 
 for (const kind of ['car', 'moto']) {
   const part = catalog[kind];
@@ -52,7 +63,7 @@ for (const kind of ['car', 'moto']) {
     if (i < 0) { part.brands.push([name, country || '', 0]); i = part.brands.length - 1; }
     return i;
   };
-  part.rows = part.rows.filter((r) => !DROP.has(r[0]));
+  part.rows = part.rows.filter((r) => !DROP.has(r[0]) && !DROP_BRANDS.has(part.brands[r[2]][0]));
   for (const m of MOVE[kind] || []) {
     const from = part.brands.findIndex((b) => b[0] === m.from);
     if (from < 0) continue;
@@ -69,6 +80,7 @@ for (const kind of ['car', 'moto']) {
   }
   for (const r of part.rows) if (YEARS[r[0]]) [r[3], r[4]] = YEARS[r[0]];
   for (const r of part.rows) if (!r[3] && EXTRA[r[0]]) [r[3], r[4]] = EXTRA[r[0]];
+  for (const r of part.rows) if (!r[5] && PHOTOS[r[0]]) r[5] = PHOTOS[r[0]][0];
 
   // Drop brands left without models and renumber, then refresh model counts.
   const counts = part.brands.map((_, i) => part.rows.filter((r) => r[2] === i).length);
