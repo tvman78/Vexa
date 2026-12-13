@@ -23,6 +23,11 @@ const PATHS = {
     <path d="M5.6 16.6 9.4 10.6h5.2l3.8 6" />
     <path className="ico-accent" d="M9.4 10.6 11.6 15h3l-.4-4.4M13.4 6.8h2.5l1.3 3.8" />
   </>,
+  lens: <>
+    <circle cx="10.4" cy="10.4" r="6.4" />
+    <path d="m15.2 15.2 5.2 5.2" />
+    <circle className="ico-accent" cx="10.4" cy="10.4" r="2.6" />
+  </>,
   compare: <>
     <path d="M4 8h13.5M14 4.5 17.5 8 14 11.5" />
     <path className="ico-accent" d="M20 16H6.5M10 12.5 6.5 16l3.5 3.5" />

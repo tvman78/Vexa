@@ -9,6 +9,7 @@ import { partsFor, problemsFor } from './data/care.js';
 import { motoParts, motoProblems } from './data/extra.js';
 import { countryName } from './i18n.js';
 import { ViewGallery } from './ViewGallery.jsx';
+import { ArtPanel, Lightbox, Silhouette, ZoomIcon } from './Visual.jsx';
 
 const PAGE = 48;
 const TIERS = ['economy', 'mid', 'premium', 'exotic', 'other'];
@@ -36,15 +37,16 @@ export const commonsThumb = (file, width) => `https://commons.wikimedia.org/wiki
 const tierOf = (name) => TIERS.find((tier) => TIER_BRANDS[tier]?.includes(fold(name))) || 'other';
 const yearLabel = (row, t) => (row[3] ? `${row[3]}${row[4] ? ` – ${row[4]}` : ''}` : t.unknownYear);
 
-export function Monogram({ name, large }) {
+// Brand mark: the real logo; without one, a photo of the brand's own model; otherwise a car or motorcycle silhouette.
+export function Monogram({ name, large, kind = 'car', cover }) {
   const logo = LOGOS[fold(name)];
   const [logoFailed, setLogoFailed] = useState(false);
+  const [coverFailed, setCoverFailed] = useState(false);
   if (logo && !logoFailed) {
     return <span className={`logo-tile ${large ? 'large' : ''}`}><img src={`./logos/${logo.file}`} alt={`${name} logo`} loading="lazy" onError={() => setLogoFailed(true)} /></span>;
   }
-  const hue = [...name].reduce((sum, c) => sum + c.charCodeAt(0) * 7, 0) % 360;
-  const letters = name.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-  return <span className={`mono ${large ? 'large' : ''}`} style={{ '--h': hue }}>{letters}</span>;
+  if (cover && !coverFailed) return <span className={`art-tile ${large ? 'large' : ''}`}><img src={cover} alt={name} loading="lazy" onError={() => setCoverFailed(true)} /></span>;
+  return <span className={`art-tile ${large ? 'large' : ''}`} role="img" aria-label={name}><Silhouette kind={kind} /></span>;
 }
 
 function rowsOf(part, name) {
@@ -58,14 +60,14 @@ function coverFor(part, name) {
   return row ? commonsThumb(row[5], 500) : null;
 }
 
-function BrandTile({ name, country, founded, count, cover, onOpen }) {
+function BrandTile({ name, country, founded, count, cover, onOpen, kind = 'car' }) {
   const { t, lang, n } = useI18n();
   const [failed, setFailed] = useState(false);
   return (
     <button className="brand-card" onClick={onOpen}>
-      <span className="brand-cover">{cover && !failed ? <img src={cover} alt={name} loading="lazy" onError={() => setFailed(true)} /> : <Monogram name={name} large />}</span>
+      <span className="brand-cover">{cover && !failed ? <img src={cover} alt={name} loading="lazy" onError={() => setFailed(true)} /> : <ArtPanel kind={kind} />}</span>
       <span className="brand-info">
-        <Monogram name={name} />
+        <Monogram name={name} kind={kind} />
         <span><b>{name}</b><small>{[country && countryName(country, lang), founded].filter(Boolean).join(' · ')}</small><small>{n(count)} {t.models}</small></span>
       </span>
     </button>
@@ -131,19 +133,19 @@ export function ModelList({ kind, brandName, openModel }) {
         {eras.map((d) => <button key={d} className={era === d ? 'on' : ''} onClick={() => setEra(d)}>{d}s</button>)}
       </div>}
       <div className="model-grid">
-        {list.slice(0, limit).map((row) => <ModelTile key={row[0]} row={row} onOpen={() => openModel(kind, row[0])} />)}
+        {list.slice(0, limit).map((row) => <ModelTile key={row[0]} row={row} kind={kind} onOpen={() => openModel(kind, row[0])} />)}
       </div>
       {list.length > limit && <button className="more" onClick={more}>{t.loadMore}</button>}
     </section>
   );
 }
 
-function ModelTile({ row, onOpen }) {
+function ModelTile({ row, onOpen, kind }) {
   const { t } = useI18n();
   const [failed, setFailed] = useState(false);
   return (
     <button className="model-card" onClick={onOpen}>
-      <span className="model-photo">{row[5] && !failed ? <img src={commonsThumb(row[5], 330)} alt={row[1]} loading="lazy" onError={() => setFailed(true)} /> : <span className="no-photo">{t.noPhoto}</span>}</span>
+      <span className="model-photo">{row[5] && !failed ? <img src={commonsThumb(row[5], 330)} alt={row[1]} loading="lazy" onError={() => setFailed(true)} /> : <ArtPanel kind={kind} />}</span>
       <b><bdi>{row[1]}</bdi></b>
       <small><bdi>{yearLabel(row, t)}</bdi></small>
     </button>
@@ -158,7 +160,7 @@ export function CatalogBrand({ kind, name, back, openModel }) {
     <div className="page">
       <BackButton onClick={back} />
       <section className="brand-head">
-        <Monogram name={name} large />
+        <Monogram name={name} large kind={kind} cover={catalog ? coverFor(catalog[kind], name) : null} />
         <div><h1>{name}</h1><p className="muted">{[brand?.[1] && countryName(brand[1], lang), kind === 'moto' && t[`tier_${tierOf(name)}`]].filter(Boolean).join(' · ')}</p></div>
       </section>
       <ModelList kind={kind} brandName={name} openModel={openModel} />
@@ -183,7 +185,7 @@ export function Motorcycles({ openCatalogBrand }) {
         <button className={!tier ? 'on' : ''} onClick={() => setTier('')}>{t.tier_all}</button>
         {TIERS.map((x) => <button key={x} className={tier === x ? 'on' : ''} onClick={() => setTier(x)}>{t[`tier_${x}`]}</button>)}
       </div>
-      {list.length ? <div className="brand-grid">{list.slice(0, limit).map((b) => <BrandTile key={b.key} {...b} onOpen={() => openCatalogBrand('moto', b.name)} />)}</div> : catalog && <p className="empty">{t.noResults}</p>}
+      {list.length ? <div className="brand-grid">{list.slice(0, limit).map((b) => <BrandTile key={b.key} {...b} kind="moto" onOpen={() => openCatalogBrand('moto', b.name)} />)}</div> : catalog && <p className="empty">{t.noResults}</p>}
       {list.length > limit && <button className="more" onClick={more}>{t.loadMore}</button>}
     </div>
   );
@@ -194,6 +196,7 @@ export function CatalogDetail({ kind, id, back }) {
   const catalog = useCatalog();
   const [tab, setTab] = useState('overview');
   const [failed, setFailed] = useState(false);
+  const [zoom, setZoom] = useState(false);
   const row = catalog?.[kind].rows.find((r) => r[0] === id);
   if (!row) return <div className="page"><BackButton onClick={back} /></div>;
   const brand = catalog[kind].brands[row[2]];
@@ -205,18 +208,28 @@ export function CatalogDetail({ kind, id, back }) {
   const tabs = ['overview', 'engine', insideTab, 'exterior', 'problems', 'parts'];
   const photoView = ['engine', 'interior', 'cockpit', 'exterior'].includes(tab) ? tab : null;
   const vehicle = { brand: brand[0], name: row[1], start: row[3], end: row[4] };
-  const coverPhoto = row[5] ? [{ src: commonsThumb(row[5], 960), author: 'Wikimedia Commons', license: 'Wikimedia Commons', url: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(row[5])}` }] : [];
+  const coverPhoto = row[5] ? [{ src: commonsThumb(row[5], 960), large: commonsThumb(row[5], 1800), author: 'Wikimedia Commons', license: 'Wikimedia Commons', url: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(row[5])}` }] : [];
+  const title = `${brand[0]} ${row[1]}`;
+  // Models without a stored photo search Commons for one, and fall back to a silhouette.
+  const overview = row[5] && !failed
+    ? <section className="gallery">
+        <div className="gallery-main">
+          <img src={coverPhoto[0].src} alt={title} onError={() => setFailed(true)} />
+          <button type="button" className="zoom-hit" aria-label={t.enlarge} onClick={() => setZoom(true)} />
+          <span className="zoom-badge"><ZoomIcon /></span>
+        </div>
+        <a className="credit" href={coverPhoto[0].url} target="_blank" rel="noreferrer">{t.photoBy}: Wikimedia Commons</a>
+        {zoom && <Lightbox photos={coverPhoto} index={0} setIndex={() => {}} onClose={() => setZoom(false)} title={title} />}
+      </section>
+    : <ViewGallery vehicle={vehicle} view="exterior" kind={kind} label={t.tab_overview} />;
   const tabGroups = { engine: ['engine', 'fuel', 'cooling', 'exhaust'], interior: ['interior'], cockpit: ['interior', 'electrical'], exterior: ['body', 'suspension'] };
   return (
     <div className="page detail">
       <header className="detail-head">
         <BackButton onClick={back} />
-        <div className="detail-title"><Monogram name={brand[0]} /><div><small>{brand[0]}</small><h1><bdi>{row[1]}</bdi></h1></div></div>
+        <div className="detail-title"><Monogram name={brand[0]} kind={kind} cover={row[5] ? commonsThumb(row[5], 200) : null} /><div><small>{brand[0]}</small><h1><bdi>{row[1]}</bdi></h1></div></div>
       </header>
-      {photoView ? <ViewGallery vehicle={vehicle} view={photoView} label={t[`tab_${tab}`]} local={photoView === 'exterior' ? coverPhoto : []} /> : <section className="gallery">
-        <div className="gallery-main">{row[5] && !failed ? <img src={commonsThumb(row[5], 960)} alt={`${brand[0]} ${row[1]}`} onError={() => setFailed(true)} /> : <span className="no-photo">{t.noPhoto}</span>}</div>
-        {row[5] && <a className="credit" href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(row[5])}`} target="_blank" rel="noreferrer">{t.photoBy}: Wikimedia Commons</a>}
-      </section>}
+      {photoView ? <ViewGallery vehicle={vehicle} view={photoView} kind={kind} label={t[`tab_${tab}`]} local={photoView === 'exterior' ? coverPhoto : []} /> : overview}
       <div className="tabs">{tabs.map((k) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t[`tab_${k}`]}</button>)}</div>
       {photoView && <div className="part-groups view-parts">{parts.filter(({ group }) => tabGroups[photoView].includes(group)).map(({ group, parts: items }) => <section className="part-group" key={group}><h3>{t[`group_${group}`]}</h3><ul>{items.map((x) => <li key={x.id}>{x.name}</li>)}</ul></section>)}</div>}
       {tab === 'overview' && <>

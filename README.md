@@ -31,6 +31,15 @@ Latest release: **[Releases](https://github.com/tvman78/Vexa/releases/latest)**
 
 ## What's new
 
+### 1.2.4
+
+- Themes: Dark, Light and Carbon, chosen in Settings and remembered
+- Lens: find a motorcycle by name, brand, engine size or year, even with typos; shows the closest models when nothing matches exactly
+- No more letter badges: brands without a logo show a photo of one of their models, or a car or motorcycle silhouette
+- Tap any main photo to see it full screen; browse with the arrow keys and close with Esc
+- Models without a stored photo search Wikimedia Commons for one on their page
+- Compare shows a photo, years, power and fuel of both cars above the table
+
 ### 1.2.3
 
 - New back button on detail pages: a larger glass pill with an arrow and a "Back" label, with a hover animation and a clear keyboard focus ring

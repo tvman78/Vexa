@@ -5,6 +5,8 @@ import { Brands, CatalogBrand, CatalogDetail, ModelList, Monogram, Motorcycles, 
 import { Help, UpdatePanel } from './Help.jsx';
 import { NavIcon } from './icons.jsx';
 import { ViewGallery } from './ViewGallery.jsx';
+import { Lens } from './Lens.jsx';
+import { ArtPanel, Lightbox, THEMES, ZoomIcon, applyTheme, readTheme } from './Visual.jsx';
 import { APP_VERSION } from './update.js';
 import { BRANDS, brandById } from './data/brands.js';
 import { MODELS, modelById, modelsOfBrand } from './data/models.js';
@@ -17,7 +19,7 @@ const CATS = ['sport', 'classic', 'economy', 'luxury', 'suv'];
 const BODIES = ['sedan', 'hatch', 'coupe', 'wagon', 'suv', 'convertible', 'pickup', 'supercar'];
 const photosOf = (car) => PHOTOS[`${car.brand}|${car.name}`] || [];
 const photoSrc = (photo) => `./cars/${photo.file}`;
-const NAV = ['home', 'brands', 'cars', 'motorcycles', 'compare', 'favorites', 'help', 'settings'];
+const NAV = ['home', 'brands', 'cars', 'motorcycles', 'lens', 'compare', 'favorites', 'help', 'settings'];
 const FEATURED = ['M3 Competition (G80)', '911 Carrera S (992)', 'Huracán EVO', 'GT-R (R35)', 'Golf GTI (Mk8)', 'F40'];
 
 const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
@@ -44,7 +46,7 @@ function CarCard({ car, open, fav, toggleFav }) {
   return (
     <article className="car-card" onClick={() => open(car.id)}>
       <div className="card-photo">
-        {cover ? <img src={photoSrc(cover)} alt={`${brand.name} ${car.name}`} loading="lazy" /> : <span className="no-photo">{t.noPhoto}</span>}
+        {cover ? <img src={photoSrc(cover)} alt={`${brand.name} ${car.name}`} loading="lazy" /> : <ArtPanel kind="car" />}
         <span className={`chip ${car.fuel}`}>{t[`fuel_${car.fuel}`]}</span>
         <button className={`heart ${fav ? 'on' : ''}`} aria-label={fav ? t.removeFav : t.addFav} title={fav ? t.removeFav : t.addFav} onClick={(e) => { e.stopPropagation(); toggleFav(car.id); }}>♥</button>
       </div>
@@ -65,24 +67,28 @@ function Gallery({ car }) {
   const brand = brandById[car.brand];
   const photos = photosOf(car);
   const [index, setIndex] = useState(0);
+  const [zoom, setZoom] = useState(false);
   useEffect(() => setIndex(0), [car]);
-  if (!photos.length) return <section className="gallery"><div className="gallery-main"><span className="no-photo">{t.noPhoto}</span></div></section>;
+  if (!photos.length) return <section className="gallery"><div className="gallery-main"><ArtPanel kind="car" message={t.noPhotoYet} /></div></section>;
   const photo = photos[Math.min(index, photos.length - 1)];
   const step = (delta) => setIndex((i) => (i + delta + photos.length) % photos.length);
   return (
     <section className="gallery">
       <div className="gallery-main">
         <img src={photoSrc(photo)} alt={`${brand.name} ${car.name}`} />
+        <button type="button" className="zoom-hit" aria-label={t.enlarge} onClick={() => setZoom(true)} />
+        <span className="zoom-badge"><ZoomIcon /></span>
         <span className="photo-kind">{t[`photo_${photo.kind}`]}</span>
         {photos.length > 1 && <>
-          <button className="nav prev" aria-label={t.back} onClick={() => step(-1)}><span className="flip">‹</span></button>
-          <button className="nav next" aria-label={t.photoBy} onClick={() => step(1)}><span className="flip">›</span></button>
+          <button className="nav prev" aria-label={t.prevPhoto} onClick={() => step(-1)}><span className="flip">‹</span></button>
+          <button className="nav next" aria-label={t.nextPhoto} onClick={() => step(1)}><span className="flip">›</span></button>
         </>}
       </div>
       {photos.length > 1 && <div className="thumbs">{photos.map((p, i) => (
         <button key={p.file} className={i === index ? 'on' : ''} aria-label={`${t.photoBy} ${i + 1}`} onClick={() => setIndex(i)}><img src={photoSrc(p)} alt="" loading="lazy" /></button>
       ))}</div>}
       <a className="credit" href={photo.url} target="_blank" rel="noreferrer">{t.photoBy}: <bdi>{photo.author}</bdi> · <bdi>{photo.license}</bdi> · Wikimedia Commons</a>
+      {zoom && <Lightbox photos={photos.map((p) => ({ ...p, src: photoSrc(p) }))} index={Math.min(index, photos.length - 1)} setIndex={setIndex} onClose={() => setZoom(false)} title={`${brand.name} ${car.name}`} />}
     </section>
   );
 }
@@ -140,7 +146,7 @@ function CarDetail({ car, back, fav, toggleFav }) {
     <div className="page detail">
       <header className="detail-head">
         <BackButton onClick={back} />
-        <div className="detail-title"><Monogram name={brand.name} /><div><small>{brand.name}</small><h1><bdi>{car.name}</bdi></h1></div></div>
+        <div className="detail-title"><Monogram name={brand.name} cover={photosOf(car)[0] && photoSrc(photosOf(car)[0])} /><div><small>{brand.name}</small><h1><bdi>{car.name}</bdi></h1></div></div>
         <button className={`ghost fav ${fav ? 'on' : ''}`} onClick={() => toggleFav(car.id)}>♥ {fav ? t.removeFav : t.addFav}</button>
       </header>
       {photoView ? <ViewGallery vehicle={vehicle} view={photoView} label={t[`tab_${tab}`]} local={localPhotos} /> : <Gallery car={car} />}
@@ -185,7 +191,7 @@ function BrandPage({ brand, back, open, favs, toggleFav, openModel }) {
     <div className="page">
       <BackButton onClick={back} />
       <section className="brand-head">
-        <Monogram name={brand.name} large />
+        <Monogram name={brand.name} large cover={cars.map((c) => photosOf(c)[0]).filter(Boolean).map(photoSrc)[0]} />
         <div><h1>{brand.name}</h1><p className="muted">{countryName(brand.country, lang)} · {t.founded} {brand.founded} · {brand.active ? t.active : t.defunct}</p></div>
       </section>
       {cars.length > 0 && <div className="car-grid">{cars.map((c) => <CarCard key={c.id} car={c} open={open} fav={favs.includes(c.id)} toggleFav={toggleFav} />)}</div>}
@@ -235,6 +241,18 @@ function Compare() {
           </select>
         ))}
       </div>
+      <div className="cmp-heads">
+        {cars.map((car, i) => {
+          const photo = photosOf(car)[0];
+          const head = (
+            <div className="cmp-head" key={car.id}>
+              <span className="cmp-photo">{photo ? <img src={photoSrc(photo)} alt={`${brandById[car.brand].name} ${car.name}`} /> : <ArtPanel kind="car" />}</span>
+              <div><small>{brandById[car.brand].name}</small><b><bdi>{car.name}</bdi></b><small><bdi>{years(car, t)}</bdi> · {n(car.hp)} hp · {t[`fuel_${car.fuel}`]}</small></div>
+            </div>
+          );
+          return i === 0 ? [head, <span key="vs" className="cmp-vs" aria-hidden="true">VS</span>] : head;
+        })}
+      </div>
       <div className="compare-table">
         {rows.map(([label, key, unit, better]) => {
           const [x, y] = [cars[0][key], cars[1][key]];
@@ -261,9 +279,16 @@ function Favorites({ open, favs, toggleFav }) {
 
 function Settings({ setLang }) {
   const { t, lang } = useI18n();
+  const [theme, setTheme] = useState(readTheme);
+  const pick = (value) => { applyTheme(value); setTheme(value); };
   return (
     <div className="page">
       <h1>{t.settings}</h1>
+      <h2>{t.theme}</h2>
+      <p className="muted">{t.themeHint}</p>
+      <div className="theme-grid" role="radiogroup" aria-label={t.theme}>
+        {THEMES.map((value) => <button key={value} type="button" role="radio" aria-checked={theme === value} data-t={value} className={`theme-card ${theme === value ? 'on' : ''}`} onClick={() => pick(value)}><i />{t[`theme_${value}`]}</button>)}
+      </div>
       <h2>{t.language}</h2>
       <p className="muted">{t.languageHint}</p>
       <div className="lang-grid">{LANGUAGES.map(([code, name]) => <button key={code} lang={code} className={lang === code ? 'on' : ''} onClick={() => setLang(code)}>{name}</button>)}</div>
@@ -321,6 +346,7 @@ export default function App() {
           {route.view === 'help' && <Help />}
           {route.view === 'cars' && <Cars {...shared} />}
           {route.view === 'car' && <CarDetail car={modelById[route.id]} back={back} fav={favs.includes(route.id)} toggleFav={toggleFav} />}
+          {route.view === 'lens' && <Lens openModel={openModel} />}
           {route.view === 'compare' && <Compare />}
           {route.view === 'favorites' && <Favorites {...shared} />}
           {route.view === 'settings' && <Settings setLang={setLangState} />}
