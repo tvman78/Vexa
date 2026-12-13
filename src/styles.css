@@ -41,6 +41,40 @@ main { flex: 1; min-width: 0; overflow-y: auto; background: radial-gradient(900p
 .ghost { padding: 9px 15px; border-radius: 10px; background: var(--panel-2); font-weight: 600; }
 .ghost.fav.on { color: var(--accent); }
 
+/* Arrow icons point right; --dir mirrors them and their motion in right-to-left languages. */
+:root { --dir: 1; }
+[dir="rtl"] { --dir: -1; }
+.arrow-ico { display: block; transform: scaleX(var(--dir)); }
+
+/* Back button: glass pill with icon and label. */
+.back-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 18px 6px 6px; padding-inline: 6px 18px; border-radius: 999px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: var(--text); font-weight: 650; letter-spacing: .01em;
+  backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 4px 16px rgba(0,0,0,.25); transition: background .2s, border-color .2s, box-shadow .2s; }
+.back-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.08); color: var(--accent-2); transition: transform .22s cubic-bezier(.3,.7,.4,1), background .2s; }
+.back-ico .arrow-ico { transform: scaleX(calc(-1 * var(--dir))); }
+.back-btn:hover { background: rgba(255,255,255,.1); border-color: rgba(255,182,39,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 3px rgba(255,182,39,.1), 0 6px 20px rgba(0,0,0,.3); }
+.back-btn:hover .back-ico { transform: translateX(calc(-3px * var(--dir))); background: rgba(255,182,39,.16); }
+.back-btn:active { transform: scale(.98); }
+.back-btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+
+/* Home call to action: brighter, roomier, with a moving arrow. */
+.cta { position: relative; display: inline-flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 8px 8px 26px; padding-inline: 26px 8px; margin-top: 6px; overflow: hidden;
+  font-size: 16.5px; letter-spacing: .01em; isolation: isolate;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.18), 0 10px 30px rgba(255,77,46,.42), 0 2px 6px rgba(0,0,0,.3);
+  transition: transform .2s, box-shadow .25s, filter .25s; }
+.cta::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.32) 48%, transparent 62%); transform: translateX(-110%); transition: transform .7s ease; }
+.cta-ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); transition: transform .25s cubic-bezier(.3,.7,.4,1), background .25s; }
+.cta:hover { transform: translateY(-1px); filter: saturate(1.1) brightness(1.05); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.18), 0 14px 38px rgba(255,77,46,.55), 0 2px 6px rgba(0,0,0,.3); }
+.cta:hover::before { transform: translateX(110%); }
+.cta:hover .cta-ico { transform: translateX(calc(4px * var(--dir))); background: rgba(255,255,255,.32); }
+.cta:active { transform: translateY(0) scale(.98); }
+.cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px rgba(255,182,39,.45), 0 10px 30px rgba(255,77,46,.42); }
+@media (prefers-reduced-motion: reduce) {
+  .back-btn, .back-ico, .cta, .cta::before, .cta-ico { transition: none; }
+  .cta:hover::before { transform: translateX(-110%); }
+}
+
 .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .filters input { flex: 1 1 260px; }
 input, select { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); min-width: 0; }

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { I18n, useI18n } from './context.js';
+import { ArrowIcon, BackButton } from './Buttons.jsx';
 import { Brands, CatalogBrand, CatalogDetail, ModelList, Monogram, Motorcycles, useCatalog } from './Catalog.jsx';
 import { Help, UpdatePanel } from './Help.jsx';
 import { NavIcon } from './icons.jsx';
@@ -138,7 +139,7 @@ function CarDetail({ car, back, fav, toggleFav }) {
   return (
     <div className="page detail">
       <header className="detail-head">
-        <button className="ghost" onClick={back}><span className="flip">←</span> {t.back}</button>
+        <BackButton onClick={back} />
         <div className="detail-title"><Monogram name={brand.name} /><div><small>{brand.name}</small><h1><bdi>{car.name}</bdi></h1></div></div>
         <button className={`ghost fav ${fav ? 'on' : ''}`} onClick={() => toggleFav(car.id)}>♥ {fav ? t.removeFav : t.addFav}</button>
       </header>
@@ -163,7 +164,7 @@ function Home({ go, open, favs, toggleFav }) {
           <img src={logoUrl} alt="Vexa" className="hero-logo" />
           <h1>{t.tagline}</h1>
           <p>{t.heroText}</p>
-          <button className="primary" onClick={() => go('cars')}>{t.explore} <span className="flip">→</span></button>
+          <button type="button" className="primary cta" onClick={() => go('cars')}><span>{t.explore}</span><span className="cta-ico"><ArrowIcon /></span></button>
         </div>
         <div className="hero-stats">
           <div><b>{n(brandTotal)}</b><span>{t.statBrands}</span></div>
@@ -182,7 +183,7 @@ function BrandPage({ brand, back, open, favs, toggleFav, openModel }) {
   const cars = modelsOfBrand(brand.id);
   return (
     <div className="page">
-      <button className="ghost" onClick={back}><span className="flip">←</span> {t.back}</button>
+      <BackButton onClick={back} />
       <section className="brand-head">
         <Monogram name={brand.name} large />
         <div><h1>{brand.name}</h1><p className="muted">{countryName(brand.country, lang)} · {t.founded} {brand.founded} · {brand.active ? t.active : t.defunct}</p></div>

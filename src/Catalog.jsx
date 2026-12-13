@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useI18n } from './context.js';
+import { BackButton } from './Buttons.jsx';
 import { BRANDS } from './data/brands.js';
 import { modelsOfBrand } from './data/models.js';
 import PHOTOS from './data/photos.json';
@@ -155,7 +156,7 @@ export function CatalogBrand({ kind, name, back, openModel }) {
   const brand = catalog?.[kind].brands.find((b) => fold(b[0]) === fold(name));
   return (
     <div className="page">
-      <button className="ghost" onClick={back}><span className="flip">←</span> {t.back}</button>
+      <BackButton onClick={back} />
       <section className="brand-head">
         <Monogram name={name} large />
         <div><h1>{name}</h1><p className="muted">{[brand?.[1] && countryName(brand[1], lang), kind === 'moto' && t[`tier_${tierOf(name)}`]].filter(Boolean).join(' · ')}</p></div>
@@ -194,7 +195,7 @@ export function CatalogDetail({ kind, id, back }) {
   const [tab, setTab] = useState('overview');
   const [failed, setFailed] = useState(false);
   const row = catalog?.[kind].rows.find((r) => r[0] === id);
-  if (!row) return <div className="page"><button className="ghost" onClick={back}><span className="flip">←</span> {t.back}</button></div>;
+  if (!row) return <div className="page"><BackButton onClick={back} /></div>;
   const brand = catalog[kind].brands[row[2]];
   const pseudo = { asp: '', engine: 'I4', years: String(row[3] || 2000), fuel: '', gearType: '', drive: '', screen: 0, cat: row[3] && row[3] < 1990 ? 'classic' : '' };
   const problems = kind === 'moto' ? motoProblems(lang) : problemsFor(pseudo, lang);
@@ -209,7 +210,7 @@ export function CatalogDetail({ kind, id, back }) {
   return (
     <div className="page detail">
       <header className="detail-head">
-        <button className="ghost" onClick={back}><span className="flip">←</span> {t.back}</button>
+        <BackButton onClick={back} />
         <div className="detail-title"><Monogram name={brand[0]} /><div><small>{brand[0]}</small><h1><bdi>{row[1]}</bdi></h1></div></div>
       </header>
       {photoView ? <ViewGallery vehicle={vehicle} view={photoView} label={t[`tab_${tab}`]} local={photoView === 'exterior' ? coverPhoto : []} /> : <section className="gallery">

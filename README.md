@@ -31,6 +31,12 @@ Latest release: **[Releases](https://github.com/tvman78/Vexa/releases/latest)**
 
 ## What's new
 
+### 1.2.3
+
+- New back button on detail pages: a larger glass pill with an arrow and a "Back" label, with a hover animation and a clear keyboard focus ring
+- Bigger "Explore cars" button on the home page with a new arrow that slides on hover
+- Both buttons work in narrow windows and in right-to-left languages, and their animations turn off when the system asks for reduced motion
+
 ### 1.2.2
 
 - Logos for 107 more brands, for 714 of 980 brands: Changan, Bizzarrini, Noble, Zenvo, Matra, Marussia, Moto Morini, Norton, Münch, MBK, KGM SsangYong, Ineos, GAC and more
