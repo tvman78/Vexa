@@ -318,6 +318,30 @@ option { background: var(--panel); }
 .lens-hit small { color: var(--muted); }
 .lens-hit em { font-style: normal; font-size: 12px; color: var(--accent-2); }
 .lens-note { margin-top: 18px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.lens-photo { margin: 4px 0 26px; padding: 18px; border-radius: 20px; background: var(--hero-bg); border: 1px solid var(--line); }
+.lens-photo-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.lens-photo-head p { flex: 1 1 240px; margin: 0; }
+.lens-shot:disabled { opacity: .6; cursor: progress; }
+.lens-id { display: grid; grid-template-columns: minmax(140px, 260px) 1fr; gap: 18px; align-items: start; margin-top: 16px; }
+.lens-id img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); }
+.lens-id h2 { margin: 2px 0 6px; font-size: clamp(20px, 3vw, 28px); }
+.lens-id p { margin: 6px 0; }
+.lens-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--muted); }
+.conf { padding: 3px 10px; border-radius: 999px; font-size: 12px; }
+.conf.high { background: rgba(84,200,140,.16); color: var(--ok-text); }
+.conf.medium { background: rgba(255,182,39,.16); color: var(--accent-2); }
+.conf.low { background: rgba(255,77,46,.16); color: var(--warn-text); }
+.lens-busy { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+.lens-busy i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--panel-2); border-top-color: var(--accent-2); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.lens-err { color: var(--warn-text); font-weight: 650; }
+.lens-status .ghost { margin-inline-start: auto; }
+.ai-key { display: flex; gap: 10px; flex-wrap: wrap; max-width: 640px; }
+.ai-key input { flex: 1 1 260px; font-family: ui-monospace, Consolas, monospace; }
+.ai-key .primary:disabled { opacity: .55; cursor: default; }
+.ai-key-state { font-size: 13px; }
+@media (max-width: 820px) { .lens-id { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .lens-busy i { animation-duration: 2.4s; } }
 
 @media (max-width: 820px) {
   .shell { flex-direction: column-reverse; }

@@ -1,7 +1,7 @@
 import { CARE_UI } from './data/care.js';
 import { EXTRA_UI } from './data/extra.js';
 import { PHOTO_UI } from './photoSearch.js';
-import { EXTRA_UI_2 } from './uiExtra.js';
+import { EXTRA_UI_2, EXTRA_UI_3 } from './uiExtra.js';
 
 const KEYS = `home brands cars compare favorites settings tagline heroText explore statBrands statModels statCountries featured search all allCountries noResults noModelsBrand founded active defunct models back
 cat_sport cat_classic cat_economy cat_luxury cat_suv body_sedan body_hatch body_coupe body_wagon body_suv body_convertible body_pickup body_supercar fuel_p fuel_d
@@ -75,7 +75,7 @@ export const LANGUAGES = [
 export const DICTS = Object.fromEntries(Object.entries(PACKS).map(([lang, text]) => {
   const values = text.split(/[|\n]/);
   if (values.length !== KEYS.length) throw new Error(`i18n ${lang}: ${values.length}/${KEYS.length}`);
-  return [lang, { ...Object.fromEntries(KEYS.map((key, i) => [key, values[i]])), ...CARE_UI[lang], ...EXTRA_UI[lang], ...PHOTO_UI[lang], ...EXTRA_UI_2[lang] }];
+  return [lang, { ...Object.fromEntries(KEYS.map((key, i) => [key, values[i]])), ...CARE_UI[lang], ...EXTRA_UI[lang], ...PHOTO_UI[lang], ...EXTRA_UI_2[lang], ...EXTRA_UI_3[lang] }];
 }));
 
 export function detectLanguage() {

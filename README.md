@@ -31,6 +31,12 @@ Latest release: **[Releases](https://github.com/tvman78/Vexa/releases/latest)**
 
 ## What's new
 
+### 1.2.5
+
+- Lens photo search: take or choose a photo of a motorcycle, and Claude AI by Anthropic names the make, model and years, then Lens finds it in the catalog
+- Shows how sure the AI is, the visual clues it used, and up to three other likely models
+- Uses your own Anthropic API key, added in Settings and stored only on your device; photos go straight to Anthropic and each search costs a few US cents on your Anthropic account
+
 ### 1.2.4
 
 - Themes: Dark, Light and Carbon, chosen in Settings and remembered

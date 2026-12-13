@@ -6,6 +6,7 @@ import { Help, UpdatePanel } from './Help.jsx';
 import { NavIcon } from './icons.jsx';
 import { ViewGallery } from './ViewGallery.jsx';
 import { Lens } from './Lens.jsx';
+import { readAiKey, writeAiKey } from './aiKey.js';
 import { ArtPanel, Lightbox, THEMES, ZoomIcon, applyTheme, readTheme } from './Visual.jsx';
 import { APP_VERSION } from './update.js';
 import { BRANDS, brandById } from './data/brands.js';
@@ -281,6 +282,9 @@ function Settings({ setLang }) {
   const { t, lang } = useI18n();
   const [theme, setTheme] = useState(readTheme);
   const pick = (value) => { applyTheme(value); setTheme(value); };
+  const [savedKey, setSavedKey] = useState(readAiKey);
+  const [keyDraft, setKeyDraft] = useState('');
+  const saveKey = (value) => { writeAiKey(value); setSavedKey(value); setKeyDraft(''); };
   return (
     <div className="page">
       <h1>{t.settings}</h1>
@@ -289,6 +293,14 @@ function Settings({ setLang }) {
       <div className="theme-grid" role="radiogroup" aria-label={t.theme}>
         {THEMES.map((value) => <button key={value} type="button" role="radio" aria-checked={theme === value} data-t={value} className={`theme-card ${theme === value ? 'on' : ''}`} onClick={() => pick(value)}><i />{t[`theme_${value}`]}</button>)}
       </div>
+      <h2>{t.aiKey}</h2>
+      <p className="muted">{t.aiKeyHint}</p>
+      <form className="ai-key" onSubmit={(e) => { e.preventDefault(); if (keyDraft.trim()) saveKey(keyDraft.trim()); }}>
+        <input type="password" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} placeholder={savedKey ? `sk-ant-…${savedKey.slice(-4)}` : 'sk-ant-…'} aria-label={t.aiKey} autoComplete="off" spellCheck="false" />
+        <button type="submit" className="primary" disabled={!keyDraft.trim()}>{t.aiKeySave}</button>
+        {savedKey && <button type="button" className="ghost" onClick={() => saveKey('')}>{t.aiKeyRemove}</button>}
+      </form>
+      <p className="muted ai-key-state">{savedKey ? t.aiKeySaved : t.aiKeyNone}</p>
       <h2>{t.language}</h2>
       <p className="muted">{t.languageHint}</p>
       <div className="lang-grid">{LANGUAGES.map(([code, name]) => <button key={code} lang={code} className={lang === code ? 'on' : ''} onClick={() => setLang(code)}>{name}</button>)}</div>
@@ -346,7 +358,7 @@ export default function App() {
           {route.view === 'help' && <Help />}
           {route.view === 'cars' && <Cars {...shared} />}
           {route.view === 'car' && <CarDetail car={modelById[route.id]} back={back} fav={favs.includes(route.id)} toggleFav={toggleFav} />}
-          {route.view === 'lens' && <Lens openModel={openModel} />}
+          {route.view === 'lens' && <Lens openModel={openModel} goSettings={() => go('settings')} />}
           {route.view === 'compare' && <Compare />}
           {route.view === 'favorites' && <Favorites {...shared} />}
           {route.view === 'settings' && <Settings setLang={setLangState} />}

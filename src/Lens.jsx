@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from './context.js';
 import { commonsThumb, useCatalog } from './Catalog.jsx';
 import { ArtPanel } from './Visual.jsx';
@@ -67,7 +67,76 @@ function LensPhoto({ file }) {
 
 const HINTS = ['honda cbr 600', 'ducati 916', 'kawasaki z1000', 'yamaha 1985', 'harley sportster', 'vespa'];
 
-export function Lens({ openModel }) {
+function Results({ result, openModel }) {
+  const { t } = useI18n();
+  if (!result) return null;
+  if (!result.hits.length) return <p className="lens-status near">{t.lensNone}</p>;
+  return (
+    <>
+      <p className={`lens-status ${result.exact ? 'exact' : 'near'}`}><b>{result.exact ? t.lensExact : t.lensNear}</b>{result.exact ? t.lensExactText : t.lensNearText}</p>
+      <div className="lens-results">{result.hits.map(({ row, brand }) => (
+        <button key={row[0]} type="button" className="lens-hit" onClick={() => openModel('moto', row[0])}>
+          <LensPhoto file={row[5]} />
+          <span><small>{brand}</small><b><bdi>{row[1]}</bdi></b><small>{row[3] ? `${row[3]}${row[4] ? ` – ${row[4]}` : ''}` : t.unknownYear}</small></span>
+        </button>
+      ))}</div>
+    </>
+  );
+}
+
+// Photo search: the photo is recognized by Claude, then the answer is looked up in the catalog with the text search.
+function PhotoLens({ catalog, openModel, goSettings, setQuery }) {
+  const { t, lang } = useI18n();
+  const [state, setState] = useState({ step: 'idle' });
+  const pickRef = useRef(null);
+  const onFile = async (file) => {
+    if (!file) return;
+    const ai = await import('./lensAi.js');
+    if (!ai.readAiKey()) { setState({ step: 'nokey' }); return; }
+    let photo;
+    try { photo = await ai.photoToJpeg(file); } catch { setState({ step: 'error', code: 'other' }); return; }
+    setState({ step: 'busy', preview: photo.preview });
+    const answer = await ai.identifyMotorcycle(photo.base64, lang);
+    if (!answer.ok) { setState({ step: answer.error === 'nokey' ? 'nokey' : 'error', code: answer.error, preview: photo.preview }); return; }
+    setState({ step: 'done', preview: photo.preview, id: answer.result });
+  };
+  const id = state.id;
+  const found = id?.is_motorcycle && catalog ? searchLens(catalog, `${id.brand} ${id.model}`) : null;
+  const years = id && id.year_from ? `${id.year_from}${id.year_to && id.year_to !== id.year_from ? ` – ${id.year_to}` : ''}` : '';
+  return (
+    <section className="lens-photo">
+      <input ref={pickRef} type="file" accept="image/*" hidden onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
+      <div className="lens-photo-head">
+        <button type="button" className="primary cta lens-shot" onClick={() => pickRef.current?.click()} disabled={state.step === 'busy'}>
+          <span>{state.step === 'idle' || state.step === 'nokey' ? t.lensPhoto : t.lensOtherPhoto}</span>
+          <span className="cta-ico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.6" /></svg></span>
+        </button>
+        <p className="muted">{t.lensPhotoHint}</p>
+      </div>
+      {state.step === 'nokey' && <p className="lens-status near">{t.lensNeedKey} <button type="button" className="ghost" onClick={goSettings}>{t.lensOpenSettings}</button></p>}
+      {state.preview && (
+        <div className="lens-id">
+          <img src={state.preview} alt="" />
+          <div aria-live="polite">
+            {state.step === 'busy' && <p className="lens-busy"><i />{t.lensAnalyzing}</p>}
+            {state.step === 'error' && <p className="lens-err">{t[`lensErr_${state.code}`] || t.lensErr_other}</p>}
+            {state.step === 'done' && !id.is_motorcycle && <p className="lens-err">{t.lensNotMoto}</p>}
+            {state.step === 'done' && id.is_motorcycle && <>
+              <small>{t.lensRecognized}</small>
+              <h2><bdi>{id.brand} {id.model}</bdi></h2>
+              <p className="lens-meta">{years && <span>{years}</span>}<b className={`conf ${id.confidence}`}>{t[`lensConf_${id.confidence}`]}</b></p>
+              {id.note && <p className="muted">{id.note}</p>}
+              {id.alternatives?.length > 0 && <div className="lens-hints"><span className="muted">{t.lensAlt}:</span>{id.alternatives.slice(0, 3).map((a) => <button key={`${a.brand} ${a.model}`} type="button" onClick={() => setQuery(`${a.brand} ${a.model}`)}>{a.brand} {a.model}</button>)}</div>}
+            </>}
+          </div>
+        </div>
+      )}
+      {found && <Results result={found} openModel={openModel} />}
+    </section>
+  );
+}
+
+export function Lens({ openModel, goSettings }) {
   const { t } = useI18n();
   const catalog = useCatalog();
   const [q, setQ] = useState('');
@@ -75,23 +144,14 @@ export function Lens({ openModel }) {
   return (
     <div className="page">
       <h1>{t.lens}</h1>
+      <PhotoLens catalog={catalog} openModel={openModel} goSettings={goSettings} setQuery={setQ} />
       <p className="muted">{t.lensIntro}</p>
       <label className="lens-box">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10.4" cy="10.4" r="6.4" /><path d="m15.2 15.2 5.2 5.2" /></svg>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.lensPlaceholder} aria-label={t.lens} autoFocus />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.lensPlaceholder} aria-label={t.lens} />
       </label>
       <div className="lens-hints"><span className="muted">{t.lensTry}:</span>{HINTS.map((h) => <button key={h} type="button" onClick={() => setQ(h)}>{h}</button>)}</div>
-      {result && (result.hits.length
-        ? <>
-            <p className={`lens-status ${result.exact ? 'exact' : 'near'}`}><b>{result.exact ? t.lensExact : t.lensNear}</b>{result.exact ? t.lensExactText : t.lensNearText}</p>
-            <div className="lens-results">{result.hits.map(({ row, brand }) => (
-              <button key={row[0]} type="button" className="lens-hit" onClick={() => openModel('moto', row[0])}>
-                <LensPhoto file={row[5]} />
-                <span><small>{brand}</small><b><bdi>{row[1]}</bdi></b><small>{row[3] ? `${row[3]}${row[4] ? ` – ${row[4]}` : ''}` : t.unknownYear}</small></span>
-              </button>
-            ))}</div>
-          </>
-        : <p className="lens-status near">{t.lensNone}</p>)}
+      <Results result={result} openModel={openModel} />
     </div>
   );
 }
