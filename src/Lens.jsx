@@ -2,13 +2,16 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from './context.js';
 import { commonsThumb, useCatalog } from './Catalog.jsx';
 import { ArtPanel } from './Visual.jsx';
+import { readAiKey } from './aiKey.js';
 
 // Lens: finds motorcycles in the catalog from a free-text query (brand, model, engine size, year), tolerating typos.
 const fold = (s = '') => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').toLowerCase();
 // "CBR600RR" also yields "cbr", "600" and "rr", so "cbr 600" finds it.
 const tokens = (s) => {
   const words = fold(s).split(/[^a-z0-9]+/).filter(Boolean);
-  return [...new Set([...words, ...words.flatMap((w) => w.split(/(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])/))])];
+  // No regex lookbehind here: iOS Safari before 16.4 cannot parse it and the whole app would fail to load.
+  const parts = words.flatMap((w) => w.replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2').split(' '));
+  return [...new Set([...words, ...parts])];
 };
 function distance(a, b, max) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -91,8 +94,10 @@ function PhotoLens({ catalog, openModel, goSettings, setQuery }) {
   const pickRef = useRef(null);
   const onFile = async (file) => {
     if (!file) return;
-    const ai = await import('./lensAi.js');
-    if (!ai.readAiKey()) { setState({ step: 'nokey' }); return; }
+    if (!readAiKey()) { setState({ step: 'nokey' }); return; }
+    // The AI library needs a newer browser engine than iOS 16.4 / old Android WebViews; fail with a message, not silently.
+    let ai;
+    try { ai = await import('./lensAi.js'); } catch { setState({ step: 'error', code: 'other' }); return; }
     let photo;
     try { photo = await ai.photoToJpeg(file); } catch { setState({ step: 'error', code: 'other' }); return; }
     setState({ step: 'busy', preview: photo.preview });

@@ -22,9 +22,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 17 }
       - run: npm ci
+      # VEXA_MOBILE adds the legacy bundle for old WebViews (Android 5.1+).
       - run: npm run build
+        env: { VEXA_MOBILE: '1' }
       - name: Create Android project
         run: |
           npx cap add android
@@ -68,7 +70,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # VEXA_MOBILE adds the legacy bundle for old iPhones (iOS 13+).
       - run: npm run build
+        env: { VEXA_MOBILE: '1' }
       - name: Create iOS project
         run: |
           npx cap add ios
@@ -79,8 +83,9 @@ jobs:
       - name: Build unsigned IPA
         working-directory: ios/App
         run: |
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          # Capacitor 6 uses CocoaPods, so the workspace is built; iOS 13 is the oldest supported version.
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build \
+            IPHONEOS_DEPLOYMENT_TARGET=13.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           zip -qr "../../Vexa-iOS-unsigned-${TAG#v}.ipa" Payload
       - name: Upload to release

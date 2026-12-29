@@ -9,9 +9,9 @@ Latest release: **[Releases](https://github.com/tvman78/Vexa/releases/latest)**
 | Platform | File | Updates |
 |---|---|---|
 | Windows 10/11 | `Vexa-Setup-<version>.exe` | Updates itself inside the app |
-| Android | `Vexa-Android-<version>.apk` | App finds the new version and opens its download |
+| Android 5.1 or later | `Vexa-Android-<version>.apk` | App finds the new version and opens its download |
 | macOS | `Vexa-macOS-<version>.dmg` | App finds the new version and opens its download |
-| iPhone / iPad | `Vexa-iOS-unsigned-<version>.ipa` | Install with AltStore or Sideloadly |
+| iPhone / iPad, iOS 13 or later | `Vexa-iOS-unsigned-<version>.ipa` | Install with AltStore or Sideloadly |
 
 > The apps are unsigned, so the system may show a warning. On Windows choose **More info › Run anyway**. On macOS, if the app will not open, run `xattr -cr /Applications/Vexa.app`.
 
@@ -30,6 +30,12 @@ Latest release: **[Releases](https://github.com/tvman78/Vexa/releases/latest)**
 - 11 languages: English, Türkçe, Deutsch, Français, Español, Italiano, Português, Русский, العربية, 中文, 日本語
 
 ## What's new
+
+### 1.2.6
+
+- Runs on older phones: Android 5.1 or later (was Android 7) and iOS 13 or later (was iOS 15), so the iPhone 6s and many 2015-2016 Android phones are supported
+- Older phones get a compatible copy of the app automatically; newer phones and the desktop apps keep the fast modern version
+- On Android 5-6, update "Android System WebView" from the Play Store if the app shows a blank screen
 
 ### 1.2.5
 
